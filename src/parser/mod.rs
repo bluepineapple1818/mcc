@@ -69,11 +69,6 @@ impl Parser {
             return Ok(Decl::Class { name, parent, methods });
         }
 
-        // Optional "fn" keyword (HolyC-style functions may omit it too)
-        if matches!(self.peek().kind, TokenKind::Ident(ref s) if s == "fn") {
-            self.advance();
-        }
-
         // Function or global
         let extern_c = if self.eat(&TokenKind::Extern) {
             if let TokenKind::StringLit(s) = self.advance().kind {
@@ -82,6 +77,11 @@ impl Parser {
         } else { false };
         let _inline = self.eat(&TokenKind::Inline);
         let _volatile = self.eat(&TokenKind::Volatile);
+
+        // Optional "fn" keyword after any extern/inline/volatile prefix
+        if matches!(self.peek().kind, TokenKind::Ident(ref s) if s == "fn") {
+            self.advance();
+        }
 
         let name = self.expect_ident()?;
         if self.check(&TokenKind::Colon) {
