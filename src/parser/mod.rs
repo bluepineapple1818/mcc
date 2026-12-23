@@ -68,6 +68,12 @@ impl Parser {
             self.expect(&TokenKind::RBrace)?;
             return Ok(Decl::Class { name, parent, methods });
         }
+
+        // Optional "fn" keyword (HolyC-style functions may omit it too)
+        if matches!(self.peek().kind, TokenKind::Ident(ref s) if s == "fn") {
+            self.advance();
+        }
+
         // Function or global
         let extern_c = if self.eat(&TokenKind::Extern) {
             if let TokenKind::StringLit(s) = self.advance().kind {
